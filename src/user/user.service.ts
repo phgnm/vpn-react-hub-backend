@@ -10,14 +10,10 @@ export class UserService {
         @InjectModel(User.name) private userModel: Model<User>
     ) {}
 
-    async register(
+    async create(
         email: string,
         password: string
     ) {
-        const existing = await this.userModel.findOne({ email });
-        if (existing)
-            throw new ConflictException('Email already exists');
-
         const hashed = await bcrypt.hash(password, 10);
         const user = new this.userModel({
             email,
@@ -28,5 +24,13 @@ export class UserService {
 
     async getAllUsers() {
         return this.userModel.find().select('-password');
+    }
+
+    async findByEmail(email: string): Promise<User | null> {
+        return this.userModel.findOne({ email }).exec();
+    }
+
+    async findById(id: string): Promise<User | null> {
+        return this.userModel.findById(id).select('-password').exec();
     }
 }
